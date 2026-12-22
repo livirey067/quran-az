@@ -1,9 +1,9 @@
-const CACHE_NAME = "quran-az-static-v1";
+const CACHE_NAME = "quran-az-cache-v5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
-  "./app.js",
+  "./app.js?v=5",
   "./manifest.json"
 ];
 
@@ -27,7 +27,9 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  if (url.origin === "https://api.alquran.cloud" || url.origin === "https://cdn.jsdelivr.net") return;
+  if (url.origin === "https://api.alquran.cloud" ||
+      url.origin === "https://cdn.jsdelivr.net" ||
+      url.origin === "https://raw.githubusercontent.com") return;
 
   if (event.request.mode === "navigate") {
     event.respondWith(
