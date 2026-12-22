@@ -2,7 +2,6 @@
   "use strict";
 
   const API_BASE = "https://api.alquran.cloud/v1";
-  const SITE_TITLE = "Qurani-Kərim • Коран (AZ / RU)";
   const QURAN_RAW_BASE = "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/";
   const QURAN_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/";
   const ARABIC_EDITION = "ara-quranuthmanihaf";
@@ -49,7 +48,20 @@
     bookmarksButton: $("#bookmarksButton"),
     bookmarksDialog: $("#bookmarksDialog"),
     closeBookmarks: $("#closeBookmarks"),
-    bookmarkList: $("#bookmarkList")
+    bookmarkList: $("#bookmarkList"),
+    brandTitle: $("#brandTitle"),
+    brandSubtitle: $("#brandSubtitle"),
+    surahListEyebrow: $("#surahListEyebrow"),
+    surahListTitle: $("#surahListTitle"),
+    continueText: $("#continueText"),
+    surahMeaning: $("#surahMeaning"),
+    scriptSelector: $("#scriptSelector"),
+    arabicToggleText: $("#arabicToggleText"),
+    ayahJumpLabel: $("#ayahJumpLabel"),
+    ayahJumpButton: $("#ayahJumpButton"),
+    statusText: $("#statusText"),
+    bookmarksEyebrow: $("#bookmarksEyebrow"),
+    bookmarksTitle: $("#bookmarksTitle")
   };
 
   const cyrillicMap = {
@@ -68,6 +80,299 @@
 
   function transliterate(text) {
     return Array.from(text, (char) => cyrillicMap[char] ?? char).join("");
+  }
+
+  const i18n = {
+    latin: {
+      pageTitle: "Qurani-Kərim",
+      description: "Azərbaycan dilində Müqəddəs Quran",
+      headerTitle: "Qurani-Kərim",
+      headerSubtitle: "Müqəddəs Quran",
+      listPrefix: "QURAN •",
+      listTitle: "Surələr",
+      search: "Ad və ya nömrə ilə axtar",
+      menu: "Surələr menyusu",
+      closeMenu: "Menyunu bağla",
+      fontDecrease: "Şrift ölçüsünü azalt",
+      fontIncrease: "Şrift ölçüsünü artır",
+      theme: "Mövzunu dəyiş",
+      scriptSelector: "Tərcümə dili",
+      scriptNames: ["Az (Latın)", "Az (Kiril)", "Rus dili"],
+      arabic: "Ərəbcə",
+      ayahJump: "Ayəyə keç:",
+      ayahJumpButton: "Ayəyə keç",
+      continue: "Oxumağa davam et",
+      progressAyah: "ayə",
+      loading: "Surə yüklənir...",
+      loadError: "Surəni yükləmək mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.",
+      dataError: "Məlumat yüklənmədi",
+      ayahs: "Ayələr",
+      bookmarksButton: "Seçilmiş ayələr",
+      bookmarksEyebrow: "Yadda saxlanmışlar",
+      bookmarksTitle: "Əlfəcinlər",
+      closeBookmarks: "Bağla",
+      bookmarkAdd: "Əlfəcinə əlavə et",
+      bookmarkRemove: "Əlfəcini sil",
+      bookmarkEmpty: "Hələ əlfəcin yoxdur."
+    },
+    cyrillic: {
+      pageTitle: "Гурани-Кәрим",
+      description: "Азәрбајҹан дилиндә Мүгәддәс Гуран",
+      headerTitle: "Гурани-Кәрим",
+      headerSubtitle: "Мүгәддәс Гуран",
+      listPrefix: "ГУРАН •",
+      listTitle: "Сурәләр",
+      search: "Ад вә ја нөмрә илә ахтар",
+      menu: "Сурәләр менјусу",
+      closeMenu: "Менјуну бағла",
+      fontDecrease: "Шрифт өлчүсүнү азалт",
+      fontIncrease: "Шрифт өлчүсүнү артыр",
+      theme: "Мөвзуну дәјиш",
+      scriptSelector: "Тәрҹүмә дили",
+      scriptNames: ["Азәрбајҹанҹа (латын)", "Азәрбајҹанҹа (кирил)", "Рус дили"],
+      arabic: "Әрәбҹә",
+      ayahJump: "Ајәјә кеч:",
+      ayahJumpButton: "Ајәјә кеч",
+      continue: "Охумаға давам ет",
+      progressAyah: "ајә",
+      loading: "Сурә јүкләнир...",
+      loadError: "Сурәни јүкләмәк мүмкүн олмады. Интернет әлагәсини јохлајыб јенидән ҹәһд един.",
+      dataError: "Мә’лумат јүкләнмәди",
+      ayahs: "Ајәләр",
+      bookmarksButton: "Сечилмиш ајәләр",
+      bookmarksEyebrow: "Јадда сахланмышлар",
+      bookmarksTitle: "Әлфәҹинләр",
+      closeBookmarks: "Бағла",
+      bookmarkAdd: "Әлфәҹинә әлавә ет",
+      bookmarkRemove: "Әлфәҹини сил",
+      bookmarkEmpty: "Һәлә әлфәҹин јохдур."
+    },
+    russian: {
+      pageTitle: "Священный Коран",
+      description: "Священный Коран. Перевод Эльмира Кулиева",
+      headerTitle: "Священный Коран",
+      headerSubtitle: "Перевод Эльмира Кулиева",
+      listPrefix: "КОРАН •",
+      listTitle: "Суры",
+      search: "Поиск по названию или номеру",
+      menu: "Список сур",
+      closeMenu: "Закрыть меню",
+      fontDecrease: "Уменьшить размер шрифта",
+      fontIncrease: "Увеличить размер шрифта",
+      theme: "Сменить тему",
+      scriptSelector: "Язык перевода",
+      scriptNames: ["Азербайджанский (латиница)", "Азербайджанский (кириллица)", "Русский"],
+      arabic: "Арабский",
+      ayahJump: "К аяту:",
+      ayahJumpButton: "Перейти к аяту",
+      continue: "Продолжить чтение",
+      progressAyah: "аят",
+      loading: "Загрузка суры...",
+      loadError: "Не удалось загрузить суру. Проверьте подключение к интернету и попробуйте снова.",
+      dataError: "Не удалось загрузить данные",
+      ayahs: "Аяты",
+      bookmarksButton: "Избранные аяты",
+      bookmarksEyebrow: "Сохранённое",
+      bookmarksTitle: "Закладки",
+      closeBookmarks: "Закрыть",
+      bookmarkAdd: "Добавить закладку",
+      bookmarkRemove: "Удалить закладку",
+      bookmarkEmpty: "Закладок пока нет."
+    }
+  };
+
+  Object.keys(i18n.latin).forEach((key) => {
+    const value = i18n.latin[key];
+    i18n.cyrillic[key] = Array.isArray(value) ? value.map(transliterate) : transliterate(value);
+  });
+
+  const surahNames = [
+    ["əl-Fatihə", "Kitabı açan", "Аль-Фатиха", "Открывающая"],
+    ["əl-Bəqərə", "İnək", "Аль-Бакара", "Корова"],
+    ["Ali-İmran", "İmran ailəsi", "Аль Имран", "Семейство Имрана"],
+    ["ən-Nisa", "Qadınlar", "Ан-Ниса", "Женщины"],
+    ["əl-Maidə", "Süfrə", "Аль-Маида", "Трапеза"],
+    ["əl-Ənam", "Dəvələr", "Аль-Анам", "Скот"],
+    ["əl-Əraf", "Sədd", "Аль-Араф", "Преграды"],
+    ["əl-Ənfal", "Qənimət", "Аль-Анфаль", "Трофеи"],
+    ["ət-Tövbə", "Tövbə", "Ат-Тауба", "Покаяние"],
+    ["Yunus", "Yunus", "Юнус", "Юнус"],
+    ["Hud", "Hud", "Худ", "Худ"],
+    ["Yusuf", "Yusuf", "Юсуф", "Юсуф"],
+    ["ər-Rəd", "Göy gurultusu", "Ар-Раад", "Гром"],
+    ["İbrahim", "İbrahim", "Ибрахим", "Ибрахим"],
+    ["əl-Hicr", "Hicr", "Аль-Хиджр", "Хиджр"],
+    ["ən-Nəhl", "Bal arısı", "Ан-Нахль", "Пчёлы"],
+    ["əl-İsra", "Gecə səfəri", "Аль-Исра", "Ночной перенос"],
+    ["əl-Kəhf", "Mağara", "Аль-Кахф", "Пещера"],
+    ["Məryəm", "Məryəm", "Марьям", "Марьям"],
+    ["Ta-Ha", "Ta-Ha", "Та Ха", "Та Ха"],
+    ["əl-Ənbiya", "Peyğəmbərlər", "Аль-Анбия", "Пророки"],
+    ["əl-Həcc", "Həcc", "Аль-Хаджж", "Паломничество"],
+    ["əl-Muminun", "Möminlər", "Аль-Муминун", "Верующие"],
+    ["ən-Nur", "Nur", "Ан-Нур", "Свет"],
+    ["əl-Furqan", "Fərqləndirən", "Аль-Фуркан", "Различение"],
+    ["əş-Şuəra", "Şairlər", "Аш-Шуара", "Поэты"],
+    ["ən-Nəml", "Qarışqalar", "Ан-Намль", "Муравьи"],
+    ["əl-Qəsəs", "Əhvalat", "Аль-Касас", "Рассказ"],
+    ["əl-Ənkəbut", "Hörümçək", "Аль-Анкабут", "Паук"],
+    ["ər-Rum", "Rumlular", "Ар-Рум", "Римляне"],
+    ["Loğman", "Loğman", "Лукман", "Лукман"],
+    ["əs-Səcdə", "Səcdə", "Ас-Саджда", "Земной поклон"],
+    ["əl-Əhzab", "Dəstələr", "Аль-Ахзаб", "Союзники"],
+    ["Səba", "Səba", "Саба", "Саба"],
+    ["Fatir", "Yaradan", "Фатыр", "Творец"],
+    ["Ya-Sin", "Ya-Sin", "Йа Син", "Йа Син"],
+    ["əs-Saffat", "Sıra ilə duranlar", "Ас-Саффат", "Выстроившиеся в ряды"],
+    ["Sad", "Sad", "Сад", "Сад"],
+    ["əz-Zumər", "Zümrələr", "Аз-Зумар", "Толпы"],
+    ["Ğafir", "Bağışlayan", "Гафир", "Прощающий"],
+    ["Fussilət", "Ətraflı izah edilmiş", "Фуссилат", "Разъяснены"],
+    ["əş-Şura", "Məsləhətləşmə", "Аш-Шура", "Совещание"],
+    ["əz-Zuxruf", "Qızıl bəzəklər", "Аз-Зухруф", "Украшения"],
+    ["əd-Duxan", "Tüstü", "Ад-Духан", "Дым"],
+    ["əl-Casiyə", "Diz çökmüş", "Аль-Джасия", "Коленопреклонённые"],
+    ["əl-Əhqaf", "Qum təpələri", "Аль-Ахкаф", "Барханы"],
+    ["Muhəmməd", "Muhəmməd", "Мухаммад", "Мухаммад"],
+    ["əl-Fəth", "Qələbə", "Аль-Фатх", "Победа"],
+    ["əl-Hucurat", "Otaqlar", "Аль-Худжурат", "Комнаты"],
+    ["Qaf", "Qaf", "Каф", "Каф"],
+    ["əz-Zariyat", "Sovuran küləklər", "Аз-Зарият", "Рассеивающие"],
+    ["ət-Tur", "Tur dağı", "Ат-Тур", "Гора"],
+    ["ən-Nəcm", "Ulduz", "Ан-Наджм", "Звезда"],
+    ["əl-Qəmər", "Ay", "Аль-Камар", "Месяц"],
+    ["ər-Rəhman", "Mərhəmətli", "Ар-Рахман", "Милостивый"],
+    ["əl-Vaqiə", "Qiyamət", "Аль-Вакиа", "Событие"],
+    ["əl-Hədid", "Dəmir", "Аль-Хадид", "Железо"],
+    ["əl-Mucadilə", "Mübahisə edən qadın", "Аль-Муджадиля", "Препирающаяся"],
+    ["əl-Həşr", "Toplanma", "Аль-Хашр", "Сбор"],
+    ["əl-Mumtəhənə", "İmtahana çəkilən", "Аль-Мумтахана", "Испытуемая"],
+    ["əs-Saff", "Sıra", "Ас-Сафф", "Ряд"],
+    ["əl-Cumuə", "Cümə", "Аль-Джума", "Пятница"],
+    ["əl-Munafiqun", "Münafiqlər", "Аль-Мунафикун", "Лицемеры"],
+    ["ət-Təğabun", "Qarşılıqlı aldanış", "Ат-Тагабун", "Взаимное обделение"],
+    ["ət-Talaq", "Boşanma", "Ат-Талак", "Развод"],
+    ["ət-Təhrim", "Qadağan etmə", "Ат-Тахрим", "Запрещение"],
+    ["əl-Mulk", "Mülk", "Аль-Мульк", "Власть"],
+    ["əl-Qələm", "Qələm", "Аль-Калям", "Письменная трость"],
+    ["əl-Haqqə", "Haqq olan", "Аль-Хакка", "Неизбежное"],
+    ["əl-Məaric", "Dərəcələr", "Аль-Мааридж", "Ступени"],
+    ["Nuh", "Nuh", "Нух", "Нух"],
+    ["əl-Cinn", "Cinlər", "Аль-Джинн", "Джинны"],
+    ["əl-Muzzəmmil", "Örtünüb bürünən", "Аль-Муззаммиль", "Закутавшийся"],
+    ["əl-Muddəssir", "Bürünüb örtünən", "Аль-Муддассир", "Завернувшийся"],
+    ["əl-Qiyamə", "Qiyamət", "Аль-Кияма", "Воскресение"],
+    ["əl-İnsan", "İnsan", "Аль-Инсан", "Человек"],
+    ["əl-Mursəlat", "Göndərilənlər", "Аль-Мурсалят", "Посылаемые"],
+    ["ən-Nəbə", "Xəbər", "Ан-Наба", "Весть"],
+    ["ən-Naziat", "Qoparıb çıxaranlar", "Ан-Назиат", "Вырывающие"],
+    ["Əbəsə", "Qaşqabağını tökdü", "Абаса", "Нахмурился"],
+    ["ət-Təkvir", "Bükülmə", "Ат-Таквир", "Скручивание"],
+    ["əl-İnfitar", "Yarılma", "Аль-Инфитар", "Раскалывание"],
+    ["əl-Mutaffifin", "Çəkidə aldadanlar", "Аль-Мутаффифин", "Обвешивающие"],
+    ["əl-İnşiqaq", "Yarılma", "Аль-Иншикак", "Разверзнется"],
+    ["əl-Buruc", "Bürclər", "Аль-Бурудж", "Созвездия"],
+    ["ət-Tariq", "Gecə gələn", "Ат-Тарик", "Ночной путник"],
+    ["əl-Əla", "Ən uca", "Аль-Аля", "Всевышний"],
+    ["əl-Ğaşiyə", "Bürüyən", "Аль-Гашия", "Покрывающее"],
+    ["əl-Fəcr", "Dan yeri", "Аль-Фаджр", "Заря"],
+    ["əl-Bələd", "Şəhər", "Аль-Балад", "Город"],
+    ["əş-Şəms", "Günəş", "Аш-Шамс", "Солнце"],
+    ["əl-Leyl", "Gecə", "Аль-Лейль", "Ночь"],
+    ["əd-Duha", "Səhər", "Ад-Духа", "Утро"],
+    ["əş-Şərh", "Açılma", "Аш-Шарх", "Раскрытие"],
+    ["ət-Tin", "Əncir", "Ат-Тин", "Смоковница"],
+    ["əl-Ələq", "Laxtalanmış qan", "Аль-Аляк", "Сгусток крови"],
+    ["əl-Qədr", "Qədr gecəsi", "Аль-Кадр", "Предопределение"],
+    ["əl-Bəyyinə", "Aydın dəlil", "Аль-Баййина", "Ясное знамение"],
+    ["əz-Zəlzələ", "Zəlzələ", "Аз-Зальзаля", "Сотрясение"],
+    ["əl-Adiyat", "Çaparaq gedənlər", "Аль-Адият", "Скачущие"],
+    ["əl-Qariə", "Qiyamət qoparan", "Аль-Кариа", "Великое бедствие"],
+    ["ət-Təkasur", "Çoxluqla öyünmə", "Ат-Такасур", "Приумножение"],
+    ["əl-Əsr", "Axşam çağı", "Аль-Аср", "Предвечернее время"],
+    ["əl-Huməzə", "Dalda qeybət edən", "Аль-Хумаза", "Хулитель"],
+    ["əl-Fil", "Fil", "Аль-Филь", "Слон"],
+    ["Qureyş", "Qureyş", "Курайш", "Курайшиты"],
+    ["əl-Maun", "Kiçik yardım", "Аль-Маун", "Подаяние"],
+    ["əl-Kövsər", "Kövsər", "Аль-Каусар", "Изобилие"],
+    ["əl-Kafirun", "Kafirlər", "Аль-Кафирун", "Неверующие"],
+    ["ən-Nəsr", "Kömək", "Ан-Наср", "Помощь"],
+    ["əl-Məsəd", "Xurma lifləri", "Аль-Масад", "Пальмовые волокна"],
+    ["əl-İxlas", "İxlas", "Аль-Ихляс", "Искренность"],
+    ["əl-Fələq", "Dan yeri", "Аль-Фаляк", "Рассвет"],
+    ["ən-Nas", "İnsanlar", "Ан-Нас", "Люди"]
+  ];
+
+  function getSurahName(number) {
+    const [azName, azMeaning, ruName, ruMeaning] = surahNames[number - 1] || [];
+    if (state.script === "russian") return { name: ruName, meaning: ruMeaning };
+    const name = state.script === "cyrillic" ? transliterate(azName) : azName;
+    const meaning = state.script === "cyrillic" ? transliterate(azMeaning) : azMeaning;
+    return { name, meaning };
+  }
+
+  function applyLanguage() {
+    const text = i18n[state.script];
+    document.documentElement.lang = state.script === "russian" ? "ru" : "az";
+    document.title = text.pageTitle;
+    document.querySelector('meta[name="description"]').content = text.description;
+    elements.brandTitle.textContent = text.headerTitle;
+    elements.brandSubtitle.textContent = text.headerSubtitle;
+    elements.surahListEyebrow.textContent = text.listPrefix;
+    elements.surahListTitle.textContent = text.listTitle;
+    elements.surahSearch.placeholder = text.search;
+    elements.surahSearch.setAttribute("aria-label", text.search);
+    elements.surahList.setAttribute("aria-label", text.listTitle);
+    elements.menuButton.setAttribute("aria-label", text.menu);
+    elements.menuButton.title = text.menu;
+    elements.closeMenu.setAttribute("aria-label", text.closeMenu);
+    elements.closeMenu.title = text.closeMenu;
+    elements.backdrop.setAttribute("aria-label", text.closeMenu);
+    elements.fontDecrease.setAttribute("aria-label", text.fontDecrease);
+    elements.fontDecrease.title = text.fontDecrease;
+    elements.fontIncrease.setAttribute("aria-label", text.fontIncrease);
+    elements.fontIncrease.title = text.fontIncrease;
+    elements.themeButton.setAttribute("aria-label", text.theme);
+    elements.themeButton.title = text.theme;
+    elements.scriptSelector.setAttribute("aria-label", text.scriptSelector);
+    elements.arabicToggleText.textContent = text.arabic;
+    elements.arabicToggle.setAttribute("aria-label", text.arabic);
+    elements.arabicToggle.title = text.arabic;
+    elements.ayahJumpLabel.textContent = text.ayahJump;
+    elements.ayahJumpButton.setAttribute("aria-label", text.ayahJumpButton);
+    elements.ayahNumber.placeholder = state.script === "russian" ? "№" : "№";
+    elements.continueText.textContent = text.continue;
+    elements.continueButton.title = text.continue;
+    elements.statusText.textContent = text.loading;
+    elements.ayahList.setAttribute("aria-label", text.ayahs);
+    elements.bookmarksButton.setAttribute("aria-label", text.bookmarksButton);
+    elements.bookmarksButton.title = text.bookmarksButton;
+    elements.bookmarksEyebrow.textContent = text.bookmarksEyebrow;
+    elements.bookmarksTitle.textContent = text.bookmarksTitle;
+    elements.closeBookmarks.setAttribute("aria-label", text.closeBookmarks);
+    elements.closeBookmarks.title = text.closeBookmarks;
+    document.querySelectorAll("[data-script]").forEach((button, index) => {
+      button.textContent = text.scriptNames[index];
+      button.setAttribute("aria-label", text.scriptNames[index]);
+      button.title = text.scriptNames[index];
+      button.setAttribute("aria-pressed", String(button.dataset.script === state.script));
+      button.classList.toggle("active", button.dataset.script === state.script);
+    });
+    updateSurahHeading();
+    updateReadingLabel();
+  }
+
+  function updateSurahHeading() {
+    const surah = getSurahName(state.surahNumber);
+    elements.surahTitle.textContent = surah.name || "";
+    elements.surahMeaning.textContent = surah.meaning || "";
+  }
+
+  function updateReadingLabel() {
+    const reading = readJSON(READING_KEY, null);
+    if (!reading?.surah) return;
+    const surah = getSurahName(reading.surah);
+    elements.continueLabel.textContent = `${surah.name} • ${i18n[state.script].progressAyah} ${reading.ayah}`;
   }
 
   function readJSON(key, fallback) {
@@ -119,7 +424,8 @@
   }
 
   function showLoadingStatus() {
-    elements.status.innerHTML = '<div class="spinner"></div><span>Surə yüklənir...</span>';
+    elements.statusText.textContent = i18n[state.script].loading;
+    elements.status.querySelector(".spinner").hidden = false;
     elements.status.hidden = false;
   }
 
@@ -319,27 +625,47 @@
     return translation.ayahs.map((ayah, index) => ({
       numberInSurah: ayah.numberInSurah,
       translation: ayah.text,
+      translationAz: ayah.text,
       arabic: arabic.ayahs[index]?.text ?? ""
     }));
   }
 
   function renderSurahList(filter = "") {
-    const needle = filter.trim().toLocaleLowerCase("az");
+    const needle = filter.trim().toLocaleLowerCase();
+    if (!needle) {
+      elements.surahList.innerHTML = state.surahs.map(renderSurahItem).join("");
+      return;
+    }
     const filtered = state.surahs.filter((surah) => {
-      const haystack = `${surah.number} ${surah.englishName} ${surah.englishNameTranslation} ${surah.name}`.toLocaleLowerCase("az");
-      return haystack.includes(needle);
+      const [azName, azMeaning, ruName, ruMeaning] = surahNames[surah.number - 1];
+      const searchTerms = [
+        surah.number,
+        azName,
+        azMeaning,
+        transliterate(azName),
+        transliterate(azMeaning),
+        ruName,
+        ruMeaning,
+        surah.name
+      ];
+      return searchTerms.some((term) => String(term).toLocaleLowerCase().includes(needle));
     });
 
-    elements.surahList.innerHTML = filtered.map((surah) => `
+    elements.surahList.innerHTML = filtered.map(renderSurahItem).join("");
+  }
+
+  function renderSurahItem(surah) {
+    const name = getSurahName(surah.number);
+    return `
       <button class="surah-item ${surah.number === state.surahNumber ? "active" : ""}" type="button" data-surah="${surah.number}">
         <span class="surah-index">${surah.number}</span>
         <span class="surah-item-name">
-          <strong>${escapeHTML(surah.englishName)}</strong>
-          <small>${escapeHTML(surah.englishNameTranslation || "")}</small>
+          <strong>${escapeHTML(name.name)}</strong>
+          <small>${escapeHTML(name.meaning)}</small>
         </span>
         <span class="surah-item-arabic" dir="rtl">${escapeHTML(surah.name)}</span>
       </button>
-    `).join("");
+    `;
   }
 
   function bookmarkKey(numberInSurah) {
@@ -361,7 +687,7 @@
             : ""}
           <p class="translation">${escapeHTML(state.script === "cyrillic" ? transliterate(ayah.translation) : ayah.translation)}</p>
           <div class="ayah-meta">${state.surahNumber} : ${ayah.numberInSurah}</div>
-          <button class="bookmark ${saved ? "saved" : ""}" type="button" data-bookmark="${escapeHTML(key)}" aria-label="${saved ? "Əlfəcini sil" : "Əlfəcinə əlavə et"}">
+          <button class="bookmark ${saved ? "saved" : ""}" type="button" data-bookmark="${escapeHTML(key)}" aria-label="${saved ? i18n[state.script].bookmarkRemove : i18n[state.script].bookmarkAdd}" title="${saved ? i18n[state.script].bookmarkRemove : i18n[state.script].bookmarkAdd}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>
           </button>
         </section>
@@ -380,7 +706,8 @@
   function updateReading(numberInSurah) {
     const reading = { surah: state.surahNumber, ayah: numberInSurah };
     writeJSON(READING_KEY, reading);
-    elements.continueLabel.textContent = `${state.surah?.englishName || "Surə"} · ayə ${numberInSurah}`;
+    const surah = getSurahName(state.surahNumber);
+    elements.continueLabel.textContent = `${surah.name} • ${i18n[state.script].progressAyah} ${numberInSurah}`;
     elements.continueButton.hidden = false;
   }
 
@@ -394,11 +721,10 @@
     elements.status.hidden = true;
     elements.ayahList.innerHTML = "";
     elements.surahNumber.textContent = number;
-    elements.surahTitle.textContent = state.surah?.englishName || `Surə ${number}`;
+    updateSurahHeading();
     elements.surahArabicName.textContent = state.surah?.name || "";
     elements.ayahNumber.max = state.surah?.numberOfAyahs || "";
     renderSurahList(elements.surahSearch.value);
-    document.title = SITE_TITLE;
 
     try {
       let cached = await getCachedSurah(number);
@@ -430,6 +756,7 @@
         }
         ayahs = ayahs.map((ayah, index) => ({
           ...ayah,
+          translationRu: russianAyahs[index].text,
           translation: russianAyahs[index].text
         }));
       }
@@ -445,7 +772,9 @@
     } catch (error) {
       if (generation !== loadGeneration) return;
       console.error("Surah could not be loaded", error);
-      elements.status.innerHTML = "<span>Surəni yükləmək mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.</span>";
+      elements.statusText.textContent = i18n[state.script].loadError;
+      elements.status.querySelector(".spinner").hidden = true;
+      elements.status.hidden = false;
     }
   }
 
@@ -473,14 +802,13 @@
       state.bookmarks = state.bookmarks.filter((item) => item.key !== key);
     } else {
       const [surahNumber, ayahNumber] = key.split(":").map(Number);
-      const card = document.querySelector(`[data-ayah="${ayahNumber}"]`);
-      const translation = card?.querySelector(".translation")?.textContent || "";
+      const ayah = state.surah?.ayahs?.find((item) => item.numberInSurah === ayahNumber);
       state.bookmarks.push({
         key,
         surah: surahNumber,
         ayah: ayahNumber,
-        surahName: state.surahs.find((item) => item.number === surahNumber)?.englishName || `Surə ${surahNumber}`,
-        translation
+        translationAz: ayah?.translationAz || ayah?.translation || "",
+        translationRu: ayah?.translationRu || ""
       });
     }
     writeJSON(BOOKMARKS_KEY, state.bookmarks);
@@ -489,18 +817,26 @@
 
   function renderBookmarks() {
     if (!state.bookmarks.length) {
-      elements.bookmarkList.innerHTML = '<div class="bookmark-empty">Hələ əlfəcin yoxdur.</div>';
+      elements.bookmarkList.innerHTML = `<div class="bookmark-empty">${escapeHTML(i18n[state.script].bookmarkEmpty)}</div>`;
       return;
     }
     elements.bookmarkList.innerHTML = state.bookmarks
       .slice()
       .sort((a, b) => a.surah - b.surah || a.ayah - b.ayah)
-      .map((item) => `
-        <button class="bookmark-item" type="button" data-open-bookmark="${item.surah}:${item.ayah}">
-          <strong>${escapeHTML(item.surahName)} · ayə ${item.ayah}</strong>
-          <span>${escapeHTML(item.translation)}</span>
-        </button>
-      `).join("");
+      .map((item) => {
+        const surah = getSurahName(item.surah);
+        const translation = state.script === "russian"
+          ? item.translationRu
+          : state.script === "cyrillic"
+            ? item.translationAz ? transliterate(item.translationAz) : ""
+            : item.translationAz || "";
+        return `
+          <button class="bookmark-item" type="button" data-open-bookmark="${item.surah}:${item.ayah}">
+            <strong>${escapeHTML(surah.name)} • ${i18n[state.script].progressAyah} ${item.ayah}</strong>
+            <span>${escapeHTML(translation)}</span>
+          </button>
+        `;
+      }).join("");
   }
 
   function bindEvents() {
@@ -530,6 +866,9 @@
         const settings = readJSON(SETTINGS_KEY, {});
         settings.script = state.script;
         writeJSON(SETTINGS_KEY, settings);
+        applyLanguage();
+        renderSurahList(elements.surahSearch.value);
+        if (elements.bookmarksDialog.open) renderBookmarks();
         const reading = readJSON(READING_KEY, null);
         loadSurah(state.surahNumber, reading?.surah === state.surahNumber ? reading.ayah : null);
       });
@@ -601,9 +940,7 @@
     const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     setTheme(settings.theme || preferredTheme);
     elements.arabicToggle.setAttribute("aria-pressed", String(state.showArabic));
-    document.querySelectorAll("[data-script]").forEach((button) => {
-      button.classList.toggle("active", button.dataset.script === state.script);
-    });
+    applyLanguage();
 
     bindEvents();
 
@@ -612,13 +949,12 @@
       elements.status.hidden = true;
       renderSurahList();
       const reading = readJSON(READING_KEY, null);
-      if (reading?.surah) {
-        elements.continueLabel.textContent = `${state.surahs.find((item) => item.number === reading.surah)?.englishName || "Surə"} · ayə ${reading.ayah}`;
-        elements.continueButton.hidden = false;
-      }
-      await loadSurah(reading?.surah || 1);
+      updateReadingLabel();
+      if (reading?.surah) elements.continueButton.hidden = false;
+      await loadSurah(reading?.surah || 1, reading?.ayah || null);
     } catch (error) {
-      elements.status.innerHTML = `<span>${escapeHTML(error.message || "Məlumat yüklənmədi")}</span>`;
+      elements.statusText.textContent = i18n[state.script].dataError;
+      elements.status.querySelector(".spinner").hidden = true;
       elements.status.hidden = false;
     }
 
