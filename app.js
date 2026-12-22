@@ -126,7 +126,7 @@
       fontIncrease: "Şrift ölçüsünü artır",
       theme: "Mövzunu dəyiş",
       scriptSelector: "Tərcümə dili",
-      scriptNames: ["Az (Lat)", "Az (Kir)", "Rusca"],
+      scriptNames: ["Azərbaycanca (Latın)", "Azərbaycanca (Kiril)", "Rusca"],
       arabic: "Ərəbcə",
       ayahJump: "Ayəyə keç:",
       ayahJumpButton: "Ayəyə keç",
@@ -166,7 +166,7 @@
       fontIncrease: "Шрифт өлчүсүнү артыр",
       theme: "Мөвзуну дәјиш",
       scriptSelector: "Тәрҹүмә дили",
-      scriptNames: ["Азәрбајҹанҹа (латын)", "Азәрбајҹанҹа (кирил)", "Рус дили"],
+      scriptNames: ["Азәрбајҹанҹа (Латын)", "Азәрбајҹанҹа (Кирил)", "Русҹа"],
       arabic: "Әрәбҹә",
       ayahJump: "Ајәјә кеч:",
       ayahJumpButton: "Ајәјә кеч",
@@ -206,7 +206,7 @@
       fontIncrease: "Увеличить размер шрифта",
       theme: "Сменить тему",
       scriptSelector: "Язык перевода",
-      scriptNames: ["Аз (Лат)", "Аз (Кир)", "Русский"],
+      scriptNames: ["Азербайджанский (латиница)", "Азербайджанский (кириллица)", "Русский"],
       arabic: "Арабский",
       ayahJump: "К аяту:",
       ayahJumpButton: "Перейти к аяту",
@@ -239,7 +239,7 @@
     i18n.cyrillic[key] = Array.isArray(value) ? value.map(transliterate) : transliterate(value);
   });
   i18n.cyrillic.share = "Пајлаш";
-  i18n.cyrillic.scriptNames = ["Аз (Лат)", "Аз (Кир)", "Русҹа"];
+  i18n.cyrillic.scriptNames = ["Азәрбајҹанҹа (Латын)", "Азәрбајҹанҹа (Кирил)", "Русҹа"];
   i18n.cyrillic.copied = "Ајә мәтни копијаланды";
   i18n.cyrillic.reciter = "Гари";
   i18n.cyrillic.reciters = RECITERS.map((reciter) => reciter.name[1]);
