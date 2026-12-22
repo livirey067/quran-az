@@ -219,12 +219,12 @@ button { cursor: pointer; }
   position: relative;
   border-radius: 24px;
   padding: 20px;
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) auto;
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
 }
-.surah-heading { display: flex; align-items: center; gap: 12px; }
+.surah-heading { display: flex; align-items: center; gap: 12px; flex: 1 1 320px; min-width: 0; }
 .surah-number {
   width: 48px;
   height: 48px;
@@ -242,7 +242,7 @@ button { cursor: pointer; }
 .arabic-name { color: var(--muted); font-family: "Amiri", serif; font-size: 15px; }
 .reciter-control { display: flex; align-items: center; gap: 7px; margin-top: 9px; color: var(--muted); font-size: 11px; }
 .reciter-control select { max-width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 6px 24px 6px 9px; color: var(--text); background: var(--glass-strong); font: inherit; }
-.reader-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-self: end; min-width: 0; }
+.reader-options { display: flex; flex: 1 1 400px; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
 .segmented { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border: 1px solid var(--border); border-radius: 13px; background: var(--accent-soft); }
 .segment { min-width: 0; border: 0; background: transparent; border-radius: 9px; padding: 8px 10px; font-size: 12px; white-space: nowrap; }
 .segment.active { color: #fff; background: var(--accent); }
@@ -367,10 +367,10 @@ button { cursor: pointer; }
   .top-actions { gap: 5px; }
   .top-actions .text-control { display: none; }
   .reader-shell { width: calc(100% - 20px); margin-top: 14px; }
-  .reader-toolbar { grid-template-columns: 1fr; padding: 14px; border-radius: 20px; }
+  .reader-toolbar { padding: 14px; border-radius: 20px; }
   .surah-heading h1 { font-size: 18px; }
   .surah-number { width: 44px; height: 44px; }
-  .reader-options { width: 100%; justify-self: stretch; justify-content: space-between; }
+  .reader-options { flex: 1 1 100%; width: 100%; justify-content: flex-start; }
   .segmented { flex: 1 1 100%; width: 100%; }
   .segment { padding: 8px 5px; font-size: 11px; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
   .toggle-button { flex: 0 0 auto; }

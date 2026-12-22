@@ -1,9 +1,9 @@
-const CACHE_NAME = "quran-az-ru-v10";
+const CACHE_NAME = "quran-az-ru-v11";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=10",
-  "./app.js?v=10",
+  "./style.css?v=11",
+  "./app.js?v=11",
   "./manifest.json"
 ];
 
