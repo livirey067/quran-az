@@ -1,1 +1,1 @@
-# quran-az
+# quran-az-ru
