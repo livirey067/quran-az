@@ -2,10 +2,13 @@
   "use strict";
 
   const API_BASE = "https://api.alquran.cloud/v1";
+  const SITE_TITLE = "Qurani-Kərim • Коран (AZ / RU)";
   const QURAN_RAW_BASE = "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/";
   const QURAN_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/";
   const ARABIC_EDITION = "ara-quranuthmanihaf";
   const SURAH_CACHE = "quran-az-surah-v1";
+  const RUSSIAN_EDITION = "rus-elmirkuliev";
+  const RUSSIAN_CACHE_BASE = `${API_BASE}/surah`;
   const META_KEY = "quran-az-meta";
   const READING_KEY = "quran-az-reading";
   const BOOKMARKS_KEY = "quran-az-bookmarks";
@@ -20,6 +23,7 @@
     fontSize: 17,
     bookmarks: []
   };
+  let loadGeneration = 0;
 
   const $ = (selector) => document.querySelector(selector);
   const elements = {
@@ -114,9 +118,15 @@
     return response.json();
   }
 
+  function showLoadingStatus() {
+    elements.status.innerHTML = '<div class="spinner"></div><span>Surə yüklənir...</span>';
+    elements.status.hidden = false;
+  }
+
   async function getSurahMeta() {
     const cached = readJSON(META_KEY, null);
     if (cached?.length === 114) return cached;
+    showLoadingStatus();
     try {
       const data = await fetchJSON("https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/info.min.json");
       if (!Array.isArray(data?.chapters) || data.chapters.length !== 114) {
@@ -154,6 +164,30 @@
       return response ? response.json() : null;
     } catch {
       return null;
+    }
+  }
+
+  async function getCachedRussianSurah(number) {
+    if (!("caches" in window)) return null;
+    try {
+      const cache = await caches.open(SURAH_CACHE);
+      const response = await cache.match(`${RUSSIAN_CACHE_BASE}/${number}/editions/ru.kuliev`);
+      return response ? response.json() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function cacheRussianSurah(number, data) {
+    if (!("caches" in window)) return;
+    try {
+      const cache = await caches.open(SURAH_CACHE);
+      const url = `${RUSSIAN_CACHE_BASE}/${number}/editions/ru.kuliev`;
+      await cache.put(url, new Response(JSON.stringify(data), {
+        headers: { "Content-Type": "application/json" }
+      }));
+    } catch (error) {
+      console.warn("Russian translation cache is unavailable", error);
     }
   }
 
@@ -216,6 +250,53 @@
         { identifier: "az.mammadaliyev", ayahs: translationAyahs }
       ]
     };
+  }
+
+  function normalizeRussianSurah(data, expectedCount) {
+    const verses = data?.chapter ?? data?.data?.chapter ??
+      data?.data?.find?.((edition) => edition.identifier === "ru.kuliev")?.ayahs ??
+      data?.data?.ayahs ?? data?.ayahs;
+    if (!Array.isArray(verses) || verses.length !== expectedCount) {
+      throw new Error("Russian translation format is not supported");
+    }
+
+    const ayahs = verses.map((verse, index) => {
+      const numberInSurah = Number(verse.verse ?? verse.numberInSurah);
+      if (numberInSurah !== index + 1 || typeof verse.text !== "string" || !verse.text.trim()) {
+        throw new Error("Russian translation format is not supported");
+      }
+      return { numberInSurah, text: verse.text };
+    });
+    return { data: [{ identifier: "ru.kuliev", ayahs }] };
+  }
+
+  async function fetchRussianEdition(number, source, expectedCount) {
+    const data = await fetchJSON(source(number));
+    return normalizeRussianSurah(data, expectedCount);
+  }
+
+  async function fetchRussianSurah(number, expectedCount) {
+    try {
+      return await fetchRussianEdition(
+        number,
+        (surahNumber) => `${QURAN_RAW_BASE}${RUSSIAN_EDITION}/${surahNumber}.json`,
+        expectedCount
+      );
+    } catch {
+      try {
+        return await fetchRussianEdition(
+          number,
+          (surahNumber) => `${QURAN_CDN_BASE}${RUSSIAN_EDITION}/${surahNumber}.json`,
+          expectedCount
+        );
+      } catch {
+        return fetchRussianEdition(
+          number,
+          (surahNumber) => `${API_BASE}/surah/${surahNumber}/editions/ru.kuliev`,
+          expectedCount
+        );
+      }
+    }
   }
 
   async function fetchFallbackSurah(number) {
@@ -306,28 +387,53 @@
   async function loadSurah(number, preferredAyah = null) {
     number = Number(number);
     if (!Number.isInteger(number) || number < 1 || number > 114) return;
+    const generation = ++loadGeneration;
     closePanel();
     state.surahNumber = number;
     state.surah = state.surahs.find((item) => item.number === number) ?? null;
-    elements.status.hidden = false;
-    elements.status.innerHTML = '<div class="spinner"></div><span>Surə yüklənir...</span>';
+    elements.status.hidden = true;
     elements.ayahList.innerHTML = "";
     elements.surahNumber.textContent = number;
     elements.surahTitle.textContent = state.surah?.englishName || `Surə ${number}`;
     elements.surahArabicName.textContent = state.surah?.name || "";
     elements.ayahNumber.max = state.surah?.numberOfAyahs || "";
     renderSurahList(elements.surahSearch.value);
-    document.title = `${state.surah?.englishName || "Surə"} — Quran-AZ`;
+    document.title = SITE_TITLE;
 
     try {
       let cached = await getCachedSurah(number);
+      if (generation !== loadGeneration) return;
       let ayahs = getAyahs(cached);
       if (!ayahs) {
+        showLoadingStatus();
         cached = await fetchFallbackSurah(number);
+        if (generation !== loadGeneration) return;
         ayahs = getAyahs(cached);
         if (ayahs) await cacheSurah(number, cached);
       }
       if (!ayahs) throw new Error("Surə məlumatı yüklənmədi");
+      if (state.script === "russian") {
+        let russianData = await getCachedRussianSurah(number);
+        if (generation !== loadGeneration) return;
+        let russianAyahs = null;
+        try {
+          russianAyahs = normalizeRussianSurah(russianData, ayahs.length).data[0].ayahs;
+        } catch {
+          russianAyahs = null;
+        }
+        if (!russianAyahs) {
+          showLoadingStatus();
+          russianData = await fetchRussianSurah(number, ayahs.length);
+          if (generation !== loadGeneration) return;
+          russianAyahs = russianData.data[0].ayahs;
+          await cacheRussianSurah(number, russianData);
+        }
+        ayahs = ayahs.map((ayah, index) => ({
+          ...ayah,
+          translation: russianAyahs[index].text
+        }));
+      }
+      if (generation !== loadGeneration) return;
       state.surah = { ...state.surah, ayahs };
       renderAyahs(ayahs);
       elements.status.hidden = true;
@@ -337,6 +443,7 @@
         updateReading(1);
       }
     } catch (error) {
+      if (generation !== loadGeneration) return;
       console.error("Surah could not be loaded", error);
       elements.status.innerHTML = "<span>Surəni yükləmək mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.</span>";
     }
@@ -416,13 +523,15 @@
 
     document.querySelectorAll("[data-script]").forEach((button) => {
       button.addEventListener("click", () => {
+        if (state.script === button.dataset.script) return;
         document.querySelectorAll("[data-script]").forEach((item) => item.classList.remove("active"));
         button.classList.add("active");
         state.script = button.dataset.script;
         const settings = readJSON(SETTINGS_KEY, {});
         settings.script = state.script;
         writeJSON(SETTINGS_KEY, settings);
-        if (state.surah?.ayahs) renderAyahs(state.surah.ayahs);
+        const reading = readJSON(READING_KEY, null);
+        loadSurah(state.surahNumber, reading?.surah === state.surahNumber ? reading.ayah : null);
       });
     });
 
@@ -483,7 +592,7 @@
 
   async function init() {
     const settings = readJSON(SETTINGS_KEY, {});
-    state.script = settings.script === "cyrillic" ? "cyrillic" : "latin";
+    state.script = ["cyrillic", "russian"].includes(settings.script) ? settings.script : "latin";
     state.showArabic = settings.showArabic !== false;
     state.fontSize = Number(settings.fontSize) || 17;
     state.bookmarks = readJSON(BOOKMARKS_KEY, []);
@@ -500,6 +609,7 @@
 
     try {
       state.surahs = await getSurahMeta();
+      elements.status.hidden = true;
       renderSurahList();
       const reading = readJSON(READING_KEY, null);
       if (reading?.surah) {

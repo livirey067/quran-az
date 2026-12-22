@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e9f3ec">
   <meta name="description" content="Azərbaycan dilində Müqəddəs Quran - Ziya Bünyadov və Vasim Məmmədəliyev tərcüməsi">
-  <title>Quran-AZ — Müqəddəs Quran</title>
+  <title>Qurani-Kərim • Коран (AZ / RU)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%23287c65%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22>ق</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -24,8 +24,8 @@
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">ق</span>
       <div>
-        <strong>Quran-AZ</strong>
-        <small>Müqəddəs Quran</small>
+        <strong>Qurani-Kərim • Коран (AZ / RU)</strong>
+        <small>Müqəddəs Quran / Священный Коран</small>
       </div>
     </div>
     <div class="top-actions">
@@ -71,9 +71,10 @@
       </div>
 
       <div class="reader-options">
-        <div class="segmented" aria-label="Azərbaycan əlifbası">
-          <button class="segment active" type="button" data-script="latin">Latın</button>
-          <button class="segment" type="button" data-script="cyrillic">Kiril</button>
+        <div class="segmented" aria-label="Tərcümə dili">
+          <button class="segment active" type="button" data-script="latin">Az (Latın)</button>
+          <button class="segment" type="button" data-script="cyrillic">Az (Kiril)</button>
+          <button class="segment" type="button" data-script="russian">Русский</button>
         </div>
         <button id="arabicToggle" class="toggle-button" type="button" aria-pressed="true">
           <span>Ərəbcə</span>
@@ -90,7 +91,7 @@
       </form>
     </section>
 
-    <section id="status" class="status glass" role="status" aria-live="polite">
+    <section id="status" class="status glass" role="status" aria-live="polite" hidden>
       <div class="spinner"></div>
       <span>Surə yüklənir...</span>
     </section>
@@ -115,6 +116,6 @@
     <div id="bookmarkList" class="bookmark-list"></div>
   </dialog>
 
-  <script src="./app.js?v=5" defer></script>
+  <script src="./app.js?v=6" defer></script>
 </body>
 </html>
