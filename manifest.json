@@ -1,0 +1,12 @@
+{
+  "name": "Quran-AZ",
+  "short_name": "Quran-AZ",
+  "description": "Müqəddəs Quran - Azərbaycan dilində",
+  "lang": "az",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9f3ec",
+  "theme_color": "#287c65",
+  "icons": []
+}
