@@ -1,9 +1,9 @@
-const CACHE_NAME = "quran-az-ru-v9";
+const CACHE_NAME = "quran-az-ru-v10";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=9",
-  "./app.js?v=9",
+  "./style.css?v=10",
+  "./app.js?v=10",
   "./manifest.json"
 ];
 
@@ -29,7 +29,11 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin === "https://api.alquran.cloud" ||
       url.origin === "https://cdn.jsdelivr.net" ||
-      url.origin === "https://raw.githubusercontent.com") return;
+      url.origin === "https://raw.githubusercontent.com" ||
+      url.origin === "https://cdn.islamic.network" ||
+      url.origin === "https://everyayah.com" ||
+      url.origin === "https://api.quran.com" ||
+      url.pathname.toLowerCase().endsWith(".mp3")) return;
 
   if (event.request.mode === "navigate") {
     event.respondWith(

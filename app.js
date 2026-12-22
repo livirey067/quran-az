@@ -12,6 +12,24 @@
   const READING_KEY = "quran-az-reading";
   const BOOKMARKS_KEY = "quran-az-bookmarks";
   const SETTINGS_KEY = "quran-az-settings";
+  const AYAH_COUNTS = [7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+  const RECITERS = [
+    {
+      id: "ar.alafasy",
+      audioDirectory: "Alafasy_128kbps",
+      name: ["Mişari Rəşid əl-Əfasi", "Мишари Рәшид әл-Әфаси", "Мишари Рашид аль-Афаси"]
+    },
+    {
+      id: "ar.husary",
+      audioDirectory: "Husary_128kbps",
+      name: ["Mahmud Xəlil əl-Hüsəri", "Маһмуд Хәлил әл-Һүсәри", "Махмуд Халиль аль-Хусари"]
+    },
+    {
+      id: "ar.abdurrahmaansudais",
+      audioDirectory: "Abdurrahmaan_As-Sudais_192kbps",
+      name: ["Əbdürrəhman əs-Sudeys", "Әбдүррәһман әс-Судејс", "Абдуррахман ас-Судайс"]
+    }
+  ];
 
   const state = {
     surahs: [],
@@ -20,10 +38,17 @@
     script: "latin",
     showArabic: true,
     fontSize: 17,
-    bookmarks: []
+    bookmarks: [],
+    reciter: "ar.alafasy"
   };
   let loadGeneration = 0;
   let scriptChangeGeneration = 0;
+  let activeAudio = null;
+  let audioGeneration = 0;
+  let audioSegments = null;
+  let toastTimer = 0;
+  let toastHideTimer = 0;
+  const audio = new Audio();
 
   const $ = (selector) => document.querySelector(selector);
   const elements = {
@@ -62,7 +87,10 @@
     ayahJumpButton: $("#ayahJumpButton"),
     statusText: $("#statusText"),
     bookmarksEyebrow: $("#bookmarksEyebrow"),
-    bookmarksTitle: $("#bookmarksTitle")
+    bookmarksTitle: $("#bookmarksTitle"),
+    reciterLabel: $("#reciterLabel"),
+    reciterSelect: $("#reciterSelect"),
+    toast: $("#toast")
   };
 
   const cyrillicMap = {
@@ -114,7 +142,15 @@
       closeBookmarks: "Bağla",
       bookmarkAdd: "Əlfəcinə əlavə et",
       bookmarkRemove: "Əlfəcini sil",
-      bookmarkEmpty: "Hələ əlfəcin yoxdur."
+      bookmarkEmpty: "Hələ əlfəcin yoxdur.",
+      share: "Paylaş",
+      copied: "Ayə mətni kopyalandı",
+      copyError: "Mətni kopyalamaq mümkün olmadı",
+      audioPlay: "Ayəni dinlə",
+      audioPause: "Dinləməni dayandır",
+      audioError: "Ayənin səsini yükləmək mümkün olmadı",
+      reciter: "Qari",
+      reciters: RECITERS.map((reciter) => reciter.name[0])
     },
     cyrillic: {
       pageTitle: "Гурани-Кәрим",
@@ -146,7 +182,15 @@
       closeBookmarks: "Бағла",
       bookmarkAdd: "Әлфәҹинә әлавә ет",
       bookmarkRemove: "Әлфәҹини сил",
-      bookmarkEmpty: "Һәлә әлфәҹин јохдур."
+      bookmarkEmpty: "Һәлә әлфәҹин јохдур.",
+      share: "Пајлаш",
+      copied: "Ајә мәтни копијаланды",
+      copyError: "Мәтни копијалаш мүмкүн олмады",
+      audioPlay: "Ајәни динлә",
+      audioPause: "Динләмәни дајандыр",
+      audioError: "Ајәнин сәсини јүкләмәк мүмкүн олмады",
+      reciter: "Гари",
+      reciters: RECITERS.map((reciter) => reciter.name[1])
     },
     russian: {
       pageTitle: "Священный Коран",
@@ -178,7 +222,15 @@
       closeBookmarks: "Закрыть",
       bookmarkAdd: "Добавить закладку",
       bookmarkRemove: "Удалить закладку",
-      bookmarkEmpty: "Закладок пока нет."
+      bookmarkEmpty: "Закладок пока нет.",
+      share: "Поделиться",
+      copied: "Текст аята скопирован",
+      copyError: "Не удалось скопировать текст",
+      audioPlay: "Слушать аят",
+      audioPause: "Остановить чтение",
+      audioError: "Не удалось загрузить аудио аята",
+      reciter: "Чтец",
+      reciters: RECITERS.map((reciter) => reciter.name[2])
     }
   };
 
@@ -186,6 +238,10 @@
     const value = i18n.latin[key];
     i18n.cyrillic[key] = Array.isArray(value) ? value.map(transliterate) : transliterate(value);
   });
+  i18n.cyrillic.share = "Пајлаш";
+  i18n.cyrillic.copied = "Ајә мәтни копијаланды";
+  i18n.cyrillic.reciter = "Гари";
+  i18n.cyrillic.reciters = RECITERS.map((reciter) => reciter.name[1]);
 
   const surahNames = [
     ["əl-Fatihə", "Kitabı açan", "Аль-Фатиха", "Открывающая Коран"],
@@ -350,6 +406,13 @@
     elements.bookmarksButton.title = text.bookmarksButton;
     elements.bookmarksEyebrow.textContent = text.bookmarksEyebrow;
     elements.bookmarksTitle.textContent = text.bookmarksTitle;
+    elements.reciterLabel.textContent = text.reciter;
+    elements.reciterSelect.setAttribute("aria-label", text.reciter);
+    elements.reciterSelect.title = text.reciter;
+    elements.reciterSelect.innerHTML = RECITERS.map((reciter, index) =>
+      `<option value="${reciter.id}">${escapeHTML(text.reciters[index])}</option>`
+    ).join("");
+    elements.reciterSelect.value = state.reciter;
     elements.closeBookmarks.setAttribute("aria-label", text.closeBookmarks);
     elements.closeBookmarks.title = text.closeBookmarks;
     document.querySelectorAll("[data-script]").forEach((button, index) => {
@@ -707,10 +770,12 @@
     elements.ayahList.innerHTML = ayahs.map((ayah) => {
       const key = bookmarkKey(ayah.numberInSurah);
       const saved = isBookmarked(ayah.numberInSurah);
+      const isPlaying = activeAudio?.surah === state.surahNumber &&
+        activeAudio?.ayah === ayah.numberInSurah && !audio.paused;
       return `
         <section class="ayah-card" id="ayah-${ayah.numberInSurah}" data-ayah="${ayah.numberInSurah}">
           ${elements.arabicToggle.getAttribute("aria-pressed") === "true"
-            ? `<p class="arabic-text" dir="rtl">${escapeHTML(ayah.arabic)}</p>`
+            ? `<p class="arabic-text" dir="rtl">${renderArabicWords(ayah.arabic)}</p>`
             : ""}
           <p class="translation">${escapeHTML(
             state.script === "russian"
@@ -720,12 +785,23 @@
                 : ayah.translationAz
           )}</p>
           <div class="ayah-meta">${state.surahNumber} : ${ayah.numberInSurah}</div>
-          <button class="bookmark ${saved ? "saved" : ""}" type="button" data-bookmark="${escapeHTML(key)}" aria-label="${saved ? i18n[state.script].bookmarkRemove : i18n[state.script].bookmarkAdd}" title="${saved ? i18n[state.script].bookmarkRemove : i18n[state.script].bookmarkAdd}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>
-          </button>
+          <div class="ayah-actions">
+            <button class="ayah-action audio-button ${isPlaying ? "playing" : ""}" type="button" data-audio="${ayah.numberInSurah}" aria-label="${isPlaying ? i18n[state.script].audioPause : i18n[state.script].audioPlay}" title="${isPlaying ? i18n[state.script].audioPause : i18n[state.script].audioPlay}">
+              ${isPlaying
+                ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg>'
+                : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'}
+            </button>
+            <button class="ayah-action share-button" type="button" data-share="${ayah.numberInSurah}" aria-label="${i18n[state.script].share}" title="${i18n[state.script].share}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>
+            </button>
+            <button class="ayah-action bookmark ${saved ? "saved" : ""}" type="button" data-bookmark="${escapeHTML(key)}" aria-label="${saved ? i18n[state.script].bookmarkRemove : i18n[state.script].bookmarkAdd}" title="${saved ? i18n[state.script].bookmarkRemove : i18n[state.script].bookmarkAdd}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>
+            </button>
+          </div>
         </section>
       `;
     }).join("");
+    syncAudioUI();
   }
 
   function escapeHTML(value) {
@@ -734,6 +810,212 @@
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
+  }
+
+  function renderArabicWords(text) {
+    let index = 0;
+    return escapeHTML(text).replace(/\S+/gu, (word) =>
+      `<span class="arabic-word" data-word-index="${index++}">${word}</span>`
+    );
+  }
+
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    window.clearTimeout(toastHideTimer);
+    elements.toast.textContent = message;
+    elements.toast.hidden = false;
+    requestAnimationFrame(() => elements.toast.classList.add("visible"));
+    toastTimer = window.setTimeout(() => {
+      elements.toast.classList.remove("visible");
+      toastHideTimer = window.setTimeout(() => { elements.toast.hidden = true; }, 220);
+    }, 2400);
+  }
+
+  function getAyahTranslation(ayah) {
+    if (state.script === "russian") return ayah.translationRu;
+    return state.script === "cyrillic"
+      ? transliterate(ayah.translationAz)
+      : ayah.translationAz;
+  }
+
+  async function shareAyah(numberInSurah) {
+    const ayah = state.surah?.ayahs?.find((item) => item.numberInSurah === numberInSurah);
+    if (!ayah) return;
+    const surahName = getSurahName(state.surahNumber).name;
+    const formattedText = `${ayah.arabic.trim()}\n\n${getAyahTranslation(ayah).trim()}\n(${surahName}, ${state.surahNumber}:${numberInSurah})`;
+    if (navigator.share && navigator.maxTouchPoints > 0) {
+      try {
+        await navigator.share({ text: formattedText });
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Ayah could not be shared", error);
+          showToast(i18n[state.script].copyError);
+        }
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(formattedText);
+      showToast(i18n[state.script].copied);
+    } catch (error) {
+      console.error("Ayah could not be copied", error);
+      showToast(i18n[state.script].copyError);
+    }
+  }
+
+  function getGlobalAyahNumber(surahNumber, ayahNumber) {
+    return AYAH_COUNTS.slice(0, surahNumber - 1).reduce((sum, count) => sum + count, 0) + ayahNumber;
+  }
+
+  function getFallbackAudioURL(surahNumber, ayahNumber) {
+    const reciter = RECITERS.find((item) => item.id === state.reciter);
+    const pad3 = (number) => String(number).padStart(3, "0");
+    return `https://everyayah.com/data/${reciter.audioDirectory}/${pad3(surahNumber)}${pad3(ayahNumber)}.mp3`;
+  }
+
+  function syncAudioUI() {
+    document.querySelectorAll(".ayah-card").forEach((card) => {
+      const isPlaying = activeAudio?.surah === state.surahNumber &&
+        activeAudio?.ayah === Number(card.dataset.ayah) && !audio.paused;
+      card.classList.toggle("audio-playing", isPlaying);
+      card.querySelectorAll(".arabic-word.active").forEach((word) => word.classList.remove("active"));
+      const button = card.querySelector("[data-audio]");
+      if (button) {
+        button.classList.toggle("playing", isPlaying);
+        button.setAttribute("aria-label", isPlaying ? i18n[state.script].audioPause : i18n[state.script].audioPlay);
+        button.title = isPlaying ? i18n[state.script].audioPause : i18n[state.script].audioPlay;
+        button.innerHTML = isPlaying
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></svg>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+      }
+      if (isPlaying) {
+        const words = card.querySelectorAll(".arabic-word");
+        if (!words.length) return;
+        let activeIndex;
+        if (audioSegments?.length) {
+          const time = audio.currentTime * 1000;
+          activeIndex = audioSegments.findIndex((segment) => time >= segment.start && time < segment.end);
+          if (activeIndex < 0) {
+            activeIndex = time < audioSegments[0].start ? 0 : audioSegments.length - 1;
+          }
+        } else if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          activeIndex = Math.min(words.length - 1, Math.floor(audio.currentTime / audio.duration * words.length));
+        } else {
+          activeIndex = 0;
+        }
+        words[Math.min(activeIndex, words.length - 1)].classList.add("active");
+      }
+    });
+  }
+
+  function stopAudio() {
+    audioGeneration += 1;
+    audio.onplay = null;
+    audio.onpause = null;
+    audio.ontimeupdate = null;
+    audio.onended = null;
+    audio.onerror = null;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    activeAudio = null;
+    audioSegments = null;
+    syncAudioUI();
+  }
+
+  function failAudio(error) {
+    console.error("Ayah audio could not be played", error);
+    showToast(i18n[state.script].audioError);
+    stopAudio();
+  }
+
+  function playAudioSource(url, token, isFallback) {
+    if (token !== audioGeneration) return;
+    audio.dataset.fallback = String(isFallback);
+    audio.src = url;
+    audio.load();
+    audio.play().catch((error) => {
+      if (token !== audioGeneration) return;
+      if (!isFallback) {
+        if (audio.dataset.fallback !== "true") {
+          playAudioSource(getFallbackAudioURL(activeAudio.surah, activeAudio.ayah), token, true);
+        }
+      } else {
+        failAudio(error);
+      }
+    });
+  }
+
+  async function loadAudioSegments(surahNumber, ayahNumber, token) {
+    if (state.reciter !== "ar.alafasy") return;
+    const controller = new AbortController();
+    let timeoutId;
+    const timeout = new Promise((resolve) => {
+      timeoutId = window.setTimeout(() => {
+        controller.abort();
+        resolve(null);
+      }, 2000);
+    });
+    const request = fetch(
+      `https://api.quran.com/api/v4/recitations/7/by_ayah/${surahNumber}:${ayahNumber}`,
+      { signal: controller.signal }
+    ).then(async (response) => {
+      if (!response.ok) return null;
+      const data = await response.json();
+      const segments = data?.audio_files?.[0]?.segments;
+      if (!Array.isArray(segments)) return null;
+      return segments.map((segment) => ({
+        start: Number(Array.isArray(segment) ? segment[1] : segment.start),
+        end: Number(Array.isArray(segment) ? segment[2] : segment.end)
+      })).filter((segment) => Number.isFinite(segment.start) && Number.isFinite(segment.end) && segment.end > segment.start);
+    }).catch(() => null);
+    const segments = await Promise.race([request, timeout]);
+    window.clearTimeout(timeoutId);
+    if (token === audioGeneration) {
+      audioSegments = segments;
+      syncAudioUI();
+    }
+  }
+
+  function toggleAyahAudio(numberInSurah) {
+    if (activeAudio?.surah === state.surahNumber && activeAudio.ayah === numberInSurah) {
+      if (audio.paused) {
+        const token = audioGeneration;
+        audio.play().catch((error) => {
+          if (token === audioGeneration) failAudio(error);
+        });
+      } else {
+        audio.pause();
+      }
+      return;
+    }
+    const ayah = state.surah?.ayahs?.find((item) => item.numberInSurah === numberInSurah);
+    if (!ayah) return;
+    stopAudio();
+    const token = ++audioGeneration;
+    activeAudio = { surah: state.surahNumber, ayah: numberInSurah };
+    audio.onplay = syncAudioUI;
+    audio.onpause = syncAudioUI;
+    audio.ontimeupdate = syncAudioUI;
+    audio.onended = () => {
+      if (token === audioGeneration) stopAudio();
+    };
+    audio.onerror = () => {
+      if (token !== audioGeneration) return;
+      if (audio.dataset.fallback === "true") {
+        failAudio(audio.error || new Error("Fallback audio failed"));
+      } else {
+        audio.dataset.fallback = "true";
+        playAudioSource(getFallbackAudioURL(state.surahNumber, numberInSurah), token, true);
+      }
+    };
+    audio.dataset.fallback = "false";
+    playAudioSource(
+      `https://cdn.islamic.network/quran/audio/128/${state.reciter}/${getGlobalAyahNumber(state.surahNumber, numberInSurah)}.mp3`,
+      token,
+      false
+    );
+    loadAudioSegments(state.surahNumber, numberInSurah, token);
   }
 
   function updateReading(numberInSurah) {
@@ -747,6 +1029,7 @@
   async function loadSurah(number, preferredAyah = null) {
     number = Number(number);
     if (!Number.isInteger(number) || number < 1 || number > 114) return;
+    stopAudio();
     const generation = ++loadGeneration;
     closePanel();
     state.surahNumber = number;
@@ -956,6 +1239,15 @@
     });
 
     elements.arabicToggle.addEventListener("click", toggleArabic);
+    elements.reciterSelect.addEventListener("change", () => {
+      stopAudio();
+      state.reciter = RECITERS.some((reciter) => reciter.id === elements.reciterSelect.value)
+        ? elements.reciterSelect.value
+        : "ar.alafasy";
+      const settings = readJSON(SETTINGS_KEY, {});
+      settings.reciter = state.reciter;
+      writeJSON(SETTINGS_KEY, settings);
+    });
 
     elements.ayahJump.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -964,6 +1256,16 @@
     });
 
     elements.ayahList.addEventListener("click", (event) => {
+      const audioButton = event.target.closest("[data-audio]");
+      if (audioButton) {
+        toggleAyahAudio(Number(audioButton.dataset.audio));
+        return;
+      }
+      const shareButton = event.target.closest("[data-share]");
+      if (shareButton) {
+        shareAyah(Number(shareButton.dataset.share));
+        return;
+      }
       const bookmark = event.target.closest("[data-bookmark]");
       if (bookmark) toggleBookmark(bookmark.dataset.bookmark);
     });
@@ -971,6 +1273,7 @@
     elements.ayahList.addEventListener("click", (event) => {
       const card = event.target.closest(".ayah-card");
       if (!card) return;
+      if (activeAudio && Number(card.dataset.ayah) !== activeAudio.ayah) stopAudio();
       updateReading(Number(card.dataset.ayah));
     });
 
@@ -1016,6 +1319,9 @@
     state.showArabic = settings.showArabic !== false;
     state.fontSize = Number(settings.fontSize) || 17;
     state.bookmarks = readJSON(BOOKMARKS_KEY, []);
+    state.reciter = RECITERS.some((reciter) => reciter.id === settings.reciter)
+      ? settings.reciter
+      : "ar.alafasy";
     setFontSize(state.fontSize);
 
     const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
