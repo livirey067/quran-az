@@ -2,7 +2,7 @@
   "use strict";
 
   const API_BASE = "https://api.alquran.cloud/v1";
-  const QURAN_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions";
+  const QURAN_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/";
   const SURAH_CACHE = "quran-az-surah-v1";
   const META_KEY = "quran-az-meta";
   const READING_KEY = "quran-az-reading";
@@ -115,10 +115,33 @@
   async function getSurahMeta() {
     const cached = readJSON(META_KEY, null);
     if (cached?.length === 114) return cached;
-    const data = await fetchJSON(`${API_BASE}/surah`);
-    if (data?.status !== "OK" || !Array.isArray(data.data)) throw new Error("Surə siyahısı yüklənmədi");
-    writeJSON(META_KEY, data.data);
-    return data.data;
+    try {
+      const data = await fetchJSON("https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/info.min.json");
+      if (!Array.isArray(data?.chapters) || data.chapters.length !== 114) {
+        throw new Error("CDN surə siyahısı dəstəklənmir");
+      }
+      const chapters = data.chapters.map((chapter) => ({
+        number: Number(chapter.chapter),
+        englishName: chapter.name,
+        englishNameTranslation: chapter.englishname,
+        name: chapter.arabicname,
+        numberOfAyahs: chapter.verses?.length,
+        revelationType: chapter.revelation
+      }));
+      if (chapters.some((chapter) =>
+        !Number.isInteger(chapter.number) || !chapter.englishName ||
+        !chapter.englishNameTranslation || !chapter.name ||
+        !Number.isInteger(chapter.numberOfAyahs))) {
+        throw new Error("CDN surə siyahısının formatı dəstəklənmir");
+      }
+      writeJSON(META_KEY, chapters);
+      return chapters;
+    } catch {
+      const data = await fetchJSON(`${API_BASE}/surah`);
+      if (data?.status !== "OK" || !Array.isArray(data.data)) throw new Error("Surə siyahısı yüklənmədi");
+      writeJSON(META_KEY, data.data);
+      return data.data;
+    }
   }
 
   async function getCachedSurah(number) {
@@ -132,7 +155,7 @@
     }
   }
 
-  async function fetchAndCacheSurah(number) {
+  async function fetchAPISurah(number) {
     const url = `${API_BASE}/surah/${number}/editions/quran-uthmani,az.mammadaliyev`;
     const response = await fetch(url, { cache: "no-cache" });
     if (!response.ok) throw new Error(`Surə yüklənmədi: ${response.status}`);
@@ -156,18 +179,18 @@
     }
   }
 
-  async function fetchFallbackSurah(number) {
-    const translationURL = `${QURAN_CDN_BASE}/aze-vasimmammadaliy/${number}.json`;
-    const arabicURL = `${QURAN_CDN_BASE}/ara-quranuthmani/${number}.json`;
+  async function fetchCDNSurah(number) {
+    const translationURL = `${QURAN_CDN_BASE}aze-vasimmammadaliy/${number}.json`;
+    const arabicURL = `${QURAN_CDN_BASE}ara-quranuthmani/${number}.json`;
     const [translationData, arabicData] = await Promise.all([
       fetchJSON(translationURL),
       fetchJSON(arabicURL)
     ]);
-    const translationVerses = translationData?.verses;
-    const arabicVerses = arabicData?.verses;
+    const translationVerses = translationData?.data?.chapter;
+    const arabicVerses = arabicData?.data?.chapter;
     if (!Array.isArray(translationVerses) || !Array.isArray(arabicVerses) ||
         translationVerses.length === 0 || translationVerses.length !== arabicVerses.length) {
-      throw new Error("Ehtiyat mənbəyindən surə məlumatı alınmadı");
+      throw new Error("CDN mənbəyindən surə məlumatı alınmadı");
     }
 
     const translationAyahs = [];
@@ -175,10 +198,11 @@
     for (let index = 0; index < translationVerses.length; index += 1) {
       const translationVerse = translationVerses[index];
       const arabicVerse = arabicVerses[index];
-      const numberInSurah = Number(translationVerse.numberInSurah ?? translationVerse.id ?? index + 1);
-      if (!Number.isInteger(numberInSurah) || typeof translationVerse.text !== "string" ||
+      const numberInSurah = Number(translationVerse.verse);
+      if (!Number.isInteger(numberInSurah) || numberInSurah !== Number(arabicVerse.verse) ||
+          typeof translationVerse.text !== "string" ||
           typeof arabicVerse.text !== "string") {
-        throw new Error("Ehtiyat mənbəyinin məlumat formatı dəstəklənmir");
+        throw new Error("CDN məlumat formatı dəstəklənmir");
       }
       translationAyahs.push({ numberInSurah, text: translationVerse.text });
       arabicAyahs.push({ numberInSurah, text: arabicVerse.text });
@@ -286,16 +310,16 @@
       let ayahs = getAyahs(cached);
       if (!ayahs) {
         try {
-          cached = await fetchAndCacheSurah(number);
+          cached = await fetchCDNSurah(number);
           ayahs = getAyahs(cached);
+          if (ayahs) await cacheSurah(number, cached);
         } catch {
-          // Use the CDN mirror when the primary API is unavailable.
+          // Use AlQuran Cloud when the CDN is unavailable.
         }
       }
       if (!ayahs) {
-        cached = await fetchFallbackSurah(number);
+        cached = await fetchAPISurah(number);
         ayahs = getAyahs(cached);
-        if (ayahs) await cacheSurah(number, cached);
       }
       if (!ayahs) throw new Error("Surə məlumatı yüklənmədi");
       state.surah = { ...state.surah, ayahs };
