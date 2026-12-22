@@ -243,8 +243,8 @@ button { cursor: pointer; }
 .reciter-control { display: flex; align-items: center; gap: 7px; margin-top: 9px; color: var(--muted); font-size: 11px; }
 .reciter-control select { max-width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 6px 24px 6px 9px; color: var(--text); background: var(--glass-strong); font: inherit; }
 .reader-options { display: flex; flex: 1 1 400px; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
-.segmented { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border: 1px solid var(--border); border-radius: 13px; background: var(--accent-soft); }
-.segment { min-width: 0; border: 0; background: transparent; border-radius: 9px; padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+.segmented { min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 4px; border: 1px solid var(--border); border-radius: 13px; background: var(--accent-soft); }
+.segment { min-width: 0; border: 0; background: transparent; border-radius: 9px; padding: 6px 11px; font-size: 0.82rem; white-space: nowrap; }
 .segment.active { color: #fff; background: var(--accent); }
 .toggle-button { height: 44px; padding: 0 10px 0 12px; border-radius: 13px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .switch { width: 32px; height: 18px; padding: 2px; border-radius: 20px; background: rgba(120, 140, 132, 0.28); }
@@ -372,7 +372,7 @@ button { cursor: pointer; }
   .surah-number { width: 44px; height: 44px; }
   .reader-options { flex: 1 1 100%; width: 100%; justify-content: flex-start; }
   .segmented { flex: 1 1 100%; width: 100%; }
-  .segment { padding: 8px 5px; font-size: 11px; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+  .segment { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
   .toggle-button { flex: 0 0 auto; }
   .ayah-jump { justify-content: stretch; }
   .ayah-jump input { flex: 1; }
