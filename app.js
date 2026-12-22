@@ -2,6 +2,7 @@
   "use strict";
 
   const API_BASE = "https://api.alquran.cloud/v1";
+  const QURAN_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions";
   const SURAH_CACHE = "quran-az-surah-v1";
   const META_KEY = "quran-az-meta";
   const READING_KEY = "quran-az-reading";
@@ -133,13 +134,62 @@
 
   async function fetchAndCacheSurah(number) {
     const url = `${API_BASE}/surah/${number}/editions/quran-uthmani,az.mammadaliyev`;
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: "no-cache" });
     if (!response.ok) throw new Error(`Surə yüklənmədi: ${response.status}`);
-    if ("caches" in window) {
+    const data = await response.clone().json();
+    if (!getAyahs(data)) throw new Error("API məlumat formatı dəstəklənmir");
+    await cacheSurah(number, data, response.clone());
+    return data;
+  }
+
+  async function cacheSurah(number, data, response = null) {
+    if (!("caches" in window)) return;
+    try {
       const cache = await caches.open(SURAH_CACHE);
-      await cache.put(url, response.clone());
+      const url = `${API_BASE}/surah/${number}/editions/quran-uthmani,az.mammadaliyev`;
+      const cachedResponse = response ?? new Response(JSON.stringify(data), {
+        headers: { "Content-Type": "application/json" }
+      });
+      await cache.put(url, cachedResponse);
+    } catch (error) {
+      console.warn("Surah cache is unavailable", error);
     }
-    return response.json();
+  }
+
+  async function fetchFallbackSurah(number) {
+    const translationURL = `${QURAN_CDN_BASE}/aze-vasimmammadaliy/${number}.json`;
+    const arabicURL = `${QURAN_CDN_BASE}/ara-quranuthmani/${number}.json`;
+    const [translationData, arabicData] = await Promise.all([
+      fetchJSON(translationURL),
+      fetchJSON(arabicURL)
+    ]);
+    const translationVerses = translationData?.verses;
+    const arabicVerses = arabicData?.verses;
+    if (!Array.isArray(translationVerses) || !Array.isArray(arabicVerses) ||
+        translationVerses.length === 0 || translationVerses.length !== arabicVerses.length) {
+      throw new Error("Ehtiyat mənbəyindən surə məlumatı alınmadı");
+    }
+
+    const translationAyahs = [];
+    const arabicAyahs = [];
+    for (let index = 0; index < translationVerses.length; index += 1) {
+      const translationVerse = translationVerses[index];
+      const arabicVerse = arabicVerses[index];
+      const numberInSurah = Number(translationVerse.numberInSurah ?? translationVerse.id ?? index + 1);
+      if (!Number.isInteger(numberInSurah) || typeof translationVerse.text !== "string" ||
+          typeof arabicVerse.text !== "string") {
+        throw new Error("Ehtiyat mənbəyinin məlumat formatı dəstəklənmir");
+      }
+      translationAyahs.push({ numberInSurah, text: translationVerse.text });
+      arabicAyahs.push({ numberInSurah, text: arabicVerse.text });
+    }
+
+    return {
+      data: [
+        { identifier: "quran-uthmani", ayahs: arabicAyahs },
+        { identifier: "az.mammadaliyev", ayahs: translationAyahs }
+      ]
+    };
   }
 
   function getAyahs(data) {
@@ -233,15 +283,21 @@
 
     try {
       let cached = await getCachedSurah(number);
-      if (!cached) {
+      let ayahs = getAyahs(cached);
+      if (!ayahs) {
         try {
           cached = await fetchAndCacheSurah(number);
-        } catch (error) {
-          throw error;
+          ayahs = getAyahs(cached);
+        } catch {
+          // Use the CDN mirror when the primary API is unavailable.
         }
       }
-      const ayahs = getAyahs(cached);
-      if (!ayahs) throw new Error("API məlumat formatı dəstəklənmir");
+      if (!ayahs) {
+        cached = await fetchFallbackSurah(number);
+        ayahs = getAyahs(cached);
+        if (ayahs) await cacheSurah(number, cached);
+      }
+      if (!ayahs) throw new Error("Surə məlumatı yüklənmədi");
       state.surah = { ...state.surah, ayahs };
       renderAyahs(ayahs);
       elements.status.hidden = true;
@@ -251,7 +307,8 @@
         updateReading(1);
       }
     } catch (error) {
-      elements.status.innerHTML = `<span>${escapeHTML(error.message || "İnternet əlaqəsi və ya API xətası")}</span>`;
+      console.error("Surah could not be loaded", error);
+      elements.status.innerHTML = "<span>Surəni yükləmək mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.</span>";
     }
   }
 
