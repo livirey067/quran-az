@@ -2,7 +2,9 @@
   "use strict";
 
   const API_BASE = "https://api.alquran.cloud/v1";
+  const QURAN_RAW_BASE = "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/";
   const QURAN_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/";
+  const ARABIC_EDITION = "ara-quranuthmanihaf";
   const SURAH_CACHE = "quran-az-surah-v1";
   const META_KEY = "quran-az-meta";
   const READING_KEY = "quran-az-reading";
@@ -179,15 +181,15 @@
     }
   }
 
-  async function fetchCDNSurah(number) {
-    const translationURL = `${QURAN_CDN_BASE}aze-vasimmammadaliy/${number}.json`;
-    const arabicURL = `${QURAN_CDN_BASE}ara-quranuthmani/${number}.json`;
+  async function fetchEditionSurah(number, baseURL) {
+    const translationURL = `${baseURL}aze-vasimmammadaliy/${number}.json`;
+    const arabicURL = `${baseURL}${ARABIC_EDITION}/${number}.json`;
     const [translationData, arabicData] = await Promise.all([
       fetchJSON(translationURL),
       fetchJSON(arabicURL)
     ]);
-    const translationVerses = translationData?.data?.chapter;
-    const arabicVerses = arabicData?.data?.chapter;
+    const translationVerses = translationData?.chapter ?? translationData?.data?.chapter;
+    const arabicVerses = arabicData?.chapter ?? arabicData?.data?.chapter;
     if (!Array.isArray(translationVerses) || !Array.isArray(arabicVerses) ||
         translationVerses.length === 0 || translationVerses.length !== arabicVerses.length) {
       throw new Error("CDN mənbəyindən surə məlumatı alınmadı");
@@ -214,6 +216,18 @@
         { identifier: "az.mammadaliyev", ayahs: translationAyahs }
       ]
     };
+  }
+
+  async function fetchFallbackSurah(number) {
+    try {
+      return await fetchEditionSurah(number, QURAN_RAW_BASE);
+    } catch {
+      try {
+        return await fetchEditionSurah(number, QURAN_CDN_BASE);
+      } catch {
+        return fetchAPISurah(number);
+      }
+    }
   }
 
   function getAyahs(data) {
@@ -309,17 +323,9 @@
       let cached = await getCachedSurah(number);
       let ayahs = getAyahs(cached);
       if (!ayahs) {
-        try {
-          cached = await fetchCDNSurah(number);
-          ayahs = getAyahs(cached);
-          if (ayahs) await cacheSurah(number, cached);
-        } catch {
-          // Use AlQuran Cloud when the CDN is unavailable.
-        }
-      }
-      if (!ayahs) {
-        cached = await fetchAPISurah(number);
+        cached = await fetchFallbackSurah(number);
         ayahs = getAyahs(cached);
+        if (ayahs) await cacheSurah(number, cached);
       }
       if (!ayahs) throw new Error("Surə məlumatı yüklənmədi");
       state.surah = { ...state.surah, ayahs };
